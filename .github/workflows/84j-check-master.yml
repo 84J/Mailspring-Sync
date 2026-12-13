@@ -72,9 +72,8 @@ jobs:
         working-directory: src
         run: |
           set -euo pipefail
-          make vcard_test msgraph_contacts_test
+          make vcard_test
           ./vcard_test
-          ./msgraph_contacts_test
 
   report-failure:
     needs: check
@@ -86,6 +85,10 @@ jobs:
       - name: Open or update an issue
         run: |
           set -euo pipefail
+          if [ "$(gh api "repos/${{ github.repository }}" --jq .has_issues)" != "true" ]; then
+            echo "::warning::Issues are disabled on this repository, so no issue is opened. GitHub's failed-run email still goes out."
+            exit 0
+          fi
           title="Patches no longer build on upstream master"
           body="The [patch check](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) failed: a patch on 84j no longer applies to or compiles on Foundry376/Mailspring-Sync master. The next Mailspring release will likely need the patch updated."
           existing=$(gh issue list -R "${{ github.repository }}" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')

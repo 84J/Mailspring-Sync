@@ -251,6 +251,10 @@ jobs:
       - name: Open or update an issue
         run: |
           set -euo pipefail
+          if [ "$(gh api "repos/${{ github.repository }}" --jq .has_issues)" != "true" ]; then
+            echo "::warning::Issues are disabled on this repository, so no issue is opened. GitHub's failed-run email still goes out."
+            exit 0
+          fi
           title="Engine build failed for Mailspring ${VERSION:-unknown}"
           body="The [84j engine release run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}) failed. Most likely a required patch no longer applies to the engine this Mailspring release uses, or the engine no longer builds on Debian 13. The previous engine release stays available."
           existing=$(gh issue list -R "${{ github.repository }}" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
